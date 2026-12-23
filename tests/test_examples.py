@@ -207,3 +207,16 @@ def test_device_slot_schema_validation():
     with pytest.raises(ContractValidationError):
         validate_script_props({"targetSystem": "desktop0", "width": 1, "height": 1, "scriptMode": "prod",
                                "deploymentToLibrary": False, "devices": [{"slot": "host"}]})
+
+
+def test_run_result_examples():
+    from screenplan_contracts import validate_run_result
+    for name in ("run-result.example.json", "run-result-failed.example.json"):
+        assert validate_run_result(_load(name))["version"] == 1
+
+
+def test_run_result_rejects_an_unknown_status():
+    from screenplan_contracts import validate_run_result
+    bad = dict(_load("run-result.example.json"), status="maybe")
+    with pytest.raises(ContractValidationError):
+        validate_run_result(bad)
