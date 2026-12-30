@@ -1,17 +1,25 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "screenplan-contracts"
-version = "0.1.0"
+version = "0.2.0"
 description = "ScreenPlan shared Pydantic models, JSON schemas, and validation helpers (Script, ScriptAction, ScriptActionLog, queue entries)."
 requires-python = ">=3.9"
-license = { text = "ISC" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+readme = "README.md"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
 dependencies = [
     "pydantic>=2.5",
     "jsonschema>=4.21",
-    "screenplan-contracts-schemas @ git+https://github.com/takhogan/screenplan-contracts.git@main",
+    # The schemas this version was generated from. For local dev:
+    #   pip install -e ../screenplan-contracts -e .
+    "screenplan-contracts-schemas>=0.2,<0.3",
 ]
 
 # Every subpackage, not only the top one: a plain `packages = [...]` list left

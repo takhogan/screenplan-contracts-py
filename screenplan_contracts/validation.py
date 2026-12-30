@@ -49,6 +49,7 @@ def _store() -> Dict[str, Dict[str, Any]]:
         "ui-graph-run.schema.json",
         "ui-graph.schema.json",
         "event-check-result.schema.json",
+        "run-result.schema.json",
     ]
     return {name: load_schema(name) for name in names}
 
@@ -150,6 +151,13 @@ def validate_ui_graph(data: Any) -> _models.UIGraph:
 def validate_event_check_result(data: Any) -> Dict[str, Any]:
     """Validate a grammar checker result (event-check-result.schema.json). Returns it unchanged."""
     _run("event-check-result.schema.json", "EventCheckResult", data)
+    return data
+
+
+def validate_run_result(data: Any) -> Dict[str, Any]:
+    """Validate a run-result.json document (the engine's, `screenplan run --json`'s).
+    Answers the document as it is: the schema has no generated model yet."""
+    _run("run-result.schema.json", "RunResult", data)
     return data
 
 
