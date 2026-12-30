@@ -60,6 +60,7 @@ class ActionName(str, Enum):
     user_secret_management_action = "userSecretManagementAction"
     interact_device_action = "interactDeviceAction"
     interact_application_action = "interactApplicationAction"
+    plugin_action = "pluginAction"
 
 
 class AssetType(str, Enum):

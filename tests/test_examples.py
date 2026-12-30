@@ -220,3 +220,50 @@ def test_run_result_rejects_an_unknown_status():
     bad = dict(_load("run-result.example.json"), status="maybe")
     with pytest.raises(ContractValidationError):
         validate_run_result(bad)
+
+
+def test_plugin_list_example():
+    from screenplan_contracts import validate_plugin_list
+    listing = validate_plugin_list(_load("plugin-list.example.json"))
+    allowed = [p for p in listing["plugins"] if p["allowed"]]
+    assert allowed[0]["schema"]["required"] == ["url"]
+
+
+def test_plugin_action_result_example():
+    out = validate_script_action_result(_load("script-action-result-plugin.example.json"))
+    assert out.root.action == "pluginAction"
+    assert out.root.fields.plugin == "httpRequest"
+    assert out.root.fields.status.value == "success"
+
+
+def test_plugin_action_result_rejects_an_unknown_status():
+    data = _load("script-action-result-plugin.example.json")
+    data["fields"]["status"] = "ok"
+    with pytest.raises(ContractValidationError):
+        validate_script_action_result(data)
+
+
+def _action(action_data):
+    return {
+        "actionName": "pluginAction", "actionGroup": 3, "actionVersion": 1, "actionVersionCode": "",
+        "actionLabel": "", "actionRowRowIndex": 0, "actionRowActionIndex": 0, "visualizerRowIndex": 0,
+        "visualizerActionIndex": 0, "childGroups": [], "parentGroups": [], "actionData": action_data,
+    }
+
+
+def test_plugin_action():
+    from screenplan_contracts import validate_script_action
+    out = validate_script_action(_action({
+        "targetSystem": "none", "plugin": "httpRequest", "params": {"url": "https://example.com"},
+        "outputVarName": "response"}))
+    assert out.action_name.value == "pluginAction"
+    with pytest.raises(ContractValidationError):
+        validate_script_action(_action({"targetSystem": "none", "plugin": "not a name"}))
+
+
+def test_run_result_plugin_unavailable():
+    from screenplan_contracts import validate_run_result
+    data = _load("run-result-failed.example.json")
+    data = dict(data, status="error", exitCode=2,
+                error={"code": "PLUGIN_UNAVAILABLE", "message": "plugin 'httpRequest' is not installed", "action": None})
+    validate_run_result(data)
