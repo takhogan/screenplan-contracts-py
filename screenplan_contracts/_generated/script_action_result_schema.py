@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from enum import Enum, IntEnum
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
@@ -735,6 +735,65 @@ class MouseMoveResult(BaseModel):
     fields: MouseMoveFields
 
 
+class PluginActionStatus(str, Enum):
+    """
+    ActionResult.status.
+    """
+
+    success = "success"
+    failure = "failure"
+
+
+class PluginActionFields(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    plugin: Annotated[str, Field(description="The plugin's name.")]
+    distribution: Annotated[
+        str | None, Field(description="The Python distribution that provides it.")
+    ] = None
+    plugin_version: str | None = None
+    status: Annotated[PluginActionStatus, Field(description="ActionResult.status.")]
+    output_var: Annotated[
+        str | None, Field(description="The variable ActionResult.output went to.")
+    ] = None
+    variables: Annotated[
+        list[str] | None,
+        Field(
+            description="The names of the other variables the plugin set (ActionResult.variables); never their values."
+        ),
+    ] = None
+    params: Annotated[
+        dict[str, Any] | None,
+        Field(
+            description="The params the plugin ran with, after evaluation, long text cut, secrets as ***."
+        ),
+    ] = None
+    result: Annotated[
+        dict[str, Any] | None,
+        Field(
+            description="ActionResult.fields: the plugin's own details, secrets as ***."
+        ),
+    ] = None
+
+
+class PluginActionResult(BaseModel):
+    """
+    A pluginAction: what the engine records around the plugin's ActionResult. Secrets the plugin read through its context are replaced by *** in params and result.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    format: Format
+    version: Version
+    capture: Capture | None = None
+    action: Literal["pluginAction"]
+    action_group: ActionGroup
+    script_counter: ScriptCounter
+    fields: PluginActionFields | EmptyFields
+
+
 class ScriptActionResult(
     RootModel[
         DetectObjectResult
@@ -744,6 +803,7 @@ class ScriptActionResult(
         | ImageToTextResult
         | KeyboardResult
         | InteractDeviceResult
+        | PluginActionResult
         | OtherActionResult
     ]
 ):
@@ -755,6 +815,7 @@ class ScriptActionResult(
         | ImageToTextResult
         | KeyboardResult
         | InteractDeviceResult
+        | PluginActionResult
         | OtherActionResult,
         Field(
             description="What one action did, as fields: written by ScriptEngine for every action at info and debug level as {counter}-{actionName}-{actionGroup}-result.json, next to its action-log.json, and listed among the action log's supporting_files. The action log is the same for every action; this carries what is specific to each (detect matches, click points, colour scores, OCR text). Source of truth: ScriptEngine/common/logging/action_result.py. Coordinates are pixels of the action's input screenshot unless a field says it is in device coordinates. Every action writes the envelope; an action with nothing of its own has empty fields. Version 2 adds capture: when the action's screenshot was taken and by what. Readers accept both versions.",

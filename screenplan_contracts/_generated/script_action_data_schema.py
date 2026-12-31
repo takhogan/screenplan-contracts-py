@@ -1170,3 +1170,54 @@ class InteractDeviceActionData(BaseModel):
             description="For startApplication and stopApplication: a package on adb, a program or process name on a desktop. Unused for startDevice and stopDevice.",
         ),
     ] = None
+
+
+class PluginActionData(BaseModel):
+    """
+    pluginAction: runs a plugin action, a Python package with an entry point in the group screenplan.actions (ScriptEngine docs/plugins.md). The plugin gives a JSON Schema for its params; the editor builds the action's form from it, so a new plugin needs no editor release. A host runs only the plugins installed there and on its allowlist; a script holding a pluginAction for any other fails to load with PLUGIN_UNAVAILABLE, naming the plugin.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    target_system: Annotated[
+        common_schema.ActionTarget,
+        Field(
+            alias="targetSystem",
+            description="none for a plugin that needs no device (httpRequest), else the slot of the device it acts on (an accessibility locator).",
+        ),
+    ]
+    plugin: Annotated[
+        str,
+        Field(
+            description="The plugin's name: its entry point's name, and the name on the allowlist.",
+            pattern="^[A-Za-z_][A-Za-z0-9_]*$",
+        ),
+    ]
+    params: Annotated[
+        dict[str, Any] | None,
+        Field(
+            description="The plugin's own actionData, checked at run time against the installed plugin's schema. A property its schema marks x-screenplan-input expression holds a Python expression, template holds text with {expression} parts; any other holds the value itself. Never a secret's value: a property marked x-screenplan-secret names a secret, read through the secret lookup when the action runs."
+        ),
+    ] = None
+    output_var_name: Annotated[
+        str | None,
+        Field(
+            alias="outputVarName",
+            description="The variable the plugin's output goes to; blank for none. An accessibility locator's output is a match in detectObject's shape, so a mouse action whose input expression names this variable clicks on it.",
+        ),
+    ] = None
+    plugin_schema: Annotated[
+        dict[str, Any] | None,
+        Field(
+            alias="pluginSchema",
+            description="The plugin's params schema as the editor last read it from a host: a copy, so the form can be shown with no host. The engine always uses the installed plugin's own.",
+        ),
+    ] = None
+    plugin_version: Annotated[
+        str | None,
+        Field(
+            alias="pluginVersion",
+            description="The plugin's version the editor last saw. Informational.",
+        ),
+    ] = None

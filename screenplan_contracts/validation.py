@@ -50,6 +50,7 @@ def _store() -> Dict[str, Dict[str, Any]]:
         "ui-graph.schema.json",
         "event-check-result.schema.json",
         "run-result.schema.json",
+        "plugin-list.schema.json",
     ]
     return {name: load_schema(name) for name in names}
 
@@ -158,6 +159,13 @@ def validate_run_result(data: Any) -> Dict[str, Any]:
     """Validate a run-result.json document (the engine's, `screenplan run --json`'s).
     Answers the document as it is: the schema has no generated model yet."""
     _run("run-result.schema.json", "RunResult", data)
+    return data
+
+
+def validate_plugin_list(data: Any) -> Dict[str, Any]:
+    """Validate a host's plugin listing (`screenplan plugins list --json`, the
+    controller's GET /api/plugins). Answers the document as it is."""
+    _run("plugin-list.schema.json", "PluginList", data)
     return data
 
 
